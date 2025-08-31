@@ -1,0 +1,36 @@
+# Dockerfile for the main Sandbox API
+FROM python:3.11-slim
+
+# Set environment variables
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    curl \
+    wget \
+    docker.io \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set working directory
+WORKDIR /app
+
+# Copy requirements and install Python dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy application code
+COPY sandbox/ ./sandbox/
+COPY sandbox_sdk/ ./sandbox_sdk/
+
+# Install sandbox SDK
+RUN pip install -e ./sandbox_sdk/
+
+# Create necessary directories
+RUN mkdir -p /app/profiles /app/logs /app/uploads
+
+# Expose port
+EXPOSE 8000
+
+# Run the API server
+CMD ["uvicorn", "sandbox.api:app", "--host", "0.0.0.0", "--port", "8000"]
