@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  sandbox-api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../profiles:/app/profiles
+      - ../logs:/app/logs
+      - ../uploads:/app/uploads
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - SANDBOX_ENV=production
+      - PROFILES_DIR=/app/profiles
+      - LOGS_DIR=/app/logs
+    networks:
+      - sandbox-network
+    restart: unless-stopped
+
+  # Redis for session management (optional)
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    networks:
+      - sandbox-network
+    restart: unless-stopped
+
+networks:
+  sandbox-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
