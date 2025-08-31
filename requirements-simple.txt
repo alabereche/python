@@ -1,0 +1,12 @@
+# Simplified requirements for Windows - No version pinning
+fastapi
+uvicorn[standard]
+pydantic
+docker
+psutil
+aiofiles
+python-multipart
+jinja2
+pytest
+pytest-asyncio
+httpx
